@@ -34,7 +34,7 @@ Grep:
   -n: true
 ```
 
-This captures the link target (before any `|` alias). Exclude `.claude/` and `.obsidian/` directories from results.
+This captures the link target (before any `|` alias). Exclude `.claude/`, `.codex/`, and `.obsidian/` directories from results.
 
 ### Step 2: Build unique target list
 

@@ -1,6 +1,8 @@
 # Complete Setup Guide
 
-This guide will walk you through setting up your Obsidian + Claude Code PKM system step by step. Total time: ~15 minutes if prerequisites are installed.
+This guide will walk you through setting up your Obsidian PKM system step by step. Total time: ~15 minutes if prerequisites are installed.
+
+Claude Code remains the native workflow. Codex is also supported through `AGENTS.md` files that point it at the shared `skills/` workflows, linked into `.claude/skills/` and `.codex/skills/`.
 
 ## Prerequisites Checklist
 
@@ -8,7 +10,7 @@ Before starting, ensure you have:
 
 - [ ] **Obsidian** installed ([Download here](https://obsidian.md/))
 - [ ] **Git** installed ([Download here](https://git-scm.com/))
-- [ ] **Claude Code CLI** installed ([Instructions](https://code.claude.com/docs))
+- [ ] **Claude Code CLI** or **Codex CLI** installed
 - [ ] **GitHub account** (optional, for sync) ([Sign up](https://github.com))
 - [ ] **Text editor** (for configuration files)
 
@@ -21,6 +23,9 @@ git --version
 
 # Check Claude Code
 claude --version
+
+# Check Codex
+codex --version
 ```
 
 ## Phase 1: Initial Setup (5 minutes)
@@ -97,7 +102,7 @@ When prompted:
    - Default location for new notes: "Daily Notes"
    - New link format: "Relative path to file"
 
-## Phase 3: Claude Code Integration (10 minutes)
+## Phase 3: AI Agent Integration (10 minutes)
 
 ### New in v2.0: Plugin Features
 
@@ -113,7 +118,7 @@ Your vault now includes a full Claude Code plugin with advanced features:
 
 These work automatically once your vault is set up.
 
-### Step 1: Configure Claude Code
+### Step 1: Configure Your Agent
 
 ```bash
 # Navigate to your vault
@@ -125,6 +130,15 @@ claude init
 # Test the connection
 claude "Hello, I'm setting up my PKM system"
 ```
+
+If you are using Codex instead of Claude Code:
+
+```bash
+cd ~/Documents/ObsidianPKM
+codex
+```
+
+Then ask Codex to read `AGENTS.md` and run the onboarding workflow from `.codex/skills/onboard/SKILL.md`.
 
 ### Step 2: Verify Skills
 
@@ -149,24 +163,19 @@ claude code /daily
 # You should see a new file in Daily Notes/
 ```
 
-### Step 4: Configure Output Styles
+### Step 4: Configure Personality
 
-The vault includes a Productivity Coach output style that makes Claude more accountability-focused:
+Claude and Codex configure tone differently:
 
 ```bash
-# Start Claude Code
+# Claude
 claude
-
-# Then use the output style commands:
-/output-style              # Opens interactive menu to choose a style
-/output-style coach        # Directly activates the coach style
-
-# The coach will challenge you with questions like:
-# - "What's the ONE thing that would make everything else easier?"
-# - "What are you avoiding by reorganizing instead of doing?"
+/output-style coach
 ```
 
-Your style preference is automatically saved in `.claude/settings.local.json`. The output style file is located at `.claude/output-styles/coach.md` if you want to customize it.
+For Codex, the template sets `personality = "pragmatic"` in `.codex/config.toml`. If you want the stronger accountability behavior that used to live in the Codex `coach` output style, ask Codex to read `AGENTS.md` and respond in accountability-coach mode for the current session.
+
+Codex hooks are configured in `.codex/hooks.json` and call helper scripts from `.codex/scripts/`. This currently works on supported non-Windows Codex sessions; native Windows Codex sessions do not run hooks yet.
 
 ### Step 5: Using Agents (New in v2.0)
 
@@ -188,11 +197,11 @@ claude "Use the inbox-processor agent to clear my inbox"
 
 ### Step 6: Customize Context
 
-Edit `CLAUDE.md` in your vault root:
+Edit `CLAUDE.md` and `AGENTS.md` in your vault root:
 1. Add your personal mission statement
 2. Define your working preferences
 3. Set your current focus areas
-4. Add any specific instructions for Claude
+4. Add any specific instructions for your agent
 
 For personal overrides, copy `CLAUDE.local.md.template` to `CLAUDE.local.md` (gitignored).
 

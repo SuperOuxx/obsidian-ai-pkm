@@ -18,6 +18,8 @@
 .conductor/
 .claude/cache/
 .claude/settings.local.json
+.codex/cache/
+.codex/settings.local.json
 CLAUDE.local.md
 
 # IDE

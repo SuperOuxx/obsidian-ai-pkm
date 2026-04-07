@@ -19,12 +19,17 @@ Updates your vault's system files to the latest version while preserving all you
 
 ## What Gets Updated (System Files)
 
-- `.claude/skills/*/SKILL.md` — Skill definitions
-- `.claude/agents/*.md` — Agent configurations
-- `.claude/hooks/*.sh` — Automation scripts
-- `.claude/rules/*.md` — Convention rules
-- `.claude/output-styles/*.md` — Output style definitions
-- `.claude/settings.json` — Permissions and hook config
+- `skills/*/SKILL.md` - Shared skill definitions
+- `.claude/agents/*.md` - Claude agent configurations
+- `.codex/agents/*.toml` - Codex subagent configurations
+- `.claude/hooks/*.sh` - Claude automation scripts
+- `.codex/config.toml` - Codex project defaults
+- `.codex/hooks.json` - Codex hook registration
+- `.claude/rules/*.md` - Claude convention rules
+- `.codex/rules/*.rules` - Codex execpolicy rules
+- `.claude/output-styles/*.md` - Claude output style definitions
+- `.codex/scripts/*.sh` - Codex hook helper scripts
+- `.claude/settings.json` - Claude permissions and hook config
 - `CLAUDE.md` — Root context file (merged carefully)
 - `Templates/*.md` — Note templates
 
@@ -59,6 +64,8 @@ Before any changes, create a timestamped backup:
 BACKUP_DIR=".backup/upgrade-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP_DIR"
 cp -r .claude "$BACKUP_DIR/"
+cp -r .codex "$BACKUP_DIR/"
+cp -r skills "$BACKUP_DIR/"
 cp CLAUDE.md "$BACKUP_DIR/"
 cp -r Templates "$BACKUP_DIR/" 2>/dev/null
 ```
@@ -79,11 +86,12 @@ For each system file that differs from upstream:
 For each confirmed file:
 - Copy the new version from upstream
 - For `CLAUDE.md`: merge carefully — preserve user customizations (Personal Mission, Current Focus sections) while updating system sections (Skills table, version number)
-- For `settings.json`: merge — add new permissions/hooks, preserve existing customizations
+- For `.codex/config.toml`: merge — preserve user-specific Codex defaults while bringing in new project defaults when needed
+- For `.codex/hooks.json`: merge — preserve custom hooks while keeping the template hook entry points valid
 
 ### Step 5: Post-Upgrade
 
-1. Make hook scripts executable: `chmod +x .claude/hooks/*.sh`
+1. Make scripts executable: `chmod +x .claude/hooks/*.sh && chmod +x .codex/scripts/*.sh`
 2. Show summary of changes applied
 3. Update version in CLAUDE.md
 4. Suggest running `/onboard` to reload context
@@ -108,16 +116,20 @@ When invoked with "check":
 ### Files to Update
 | File | Change Summary |
 |------|---------------|
-| `.claude/skills/daily/SKILL.md` | Added cascade context surfacing |
+| `skills/daily/SKILL.md` | Added cascade context surfacing |
 | `.claude/agents/goal-aligner.md` | Added memory: project |
+| `.codex/agents/goal-aligner.toml` | Converted to native Codex subagent format |
 | `.claude/hooks/session-init.sh` | Added priority surfacing |
+| `.codex/hooks.json` | Registered native Codex hooks |
+| `.codex/config.toml` | Added native Codex defaults and personality |
 
 ### New Files
-- `.claude/skills/review/SKILL.md` — Smart review router
-- `.claude/hooks/skill-discovery.sh` — Auto-list skills
+- `skills/review/SKILL.md` — Smart review router
+- .claude/hooks/skill-discovery.sh - Auto-list skills
+- .codex/scripts/skill-discovery.sh - Hook helper for workflow discovery
 
 ### No Changes Needed
-- `.claude/rules/` — Already up to date
+- `.claude/rules/` and `.codex/rules/` - Already up to date
 
 Run `/upgrade` to apply these updates (backup will be created first).
 ```

@@ -37,7 +37,7 @@ Grep:
   -C: 1
 ```
 
-Exclude hidden directories (`.claude/`, `.obsidian/`) and templates:
+Exclude hidden directories (`.claude/`, `.codex/`, `.obsidian/`) and templates:
 
 ```
 Grep:
@@ -49,7 +49,7 @@ Grep:
   -C: 1
 ```
 
-Filter out results from `.claude/`, `.obsidian/`, and `Templates/` directories.
+Filter out results from `.claude/`, `.codex/`, `.obsidian/`, and `Templates/` directories.
 
 ### Step 2: Group results by directory
 

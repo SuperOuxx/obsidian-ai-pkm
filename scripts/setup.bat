@@ -1,5 +1,5 @@
 @echo off
-REM Obsidian + Claude Code PKM Setup Script for Windows
+REM Obsidian PKM Setup Script for Claude Code and Codex on Windows
 REM This script automates the initial setup of your PKM system
 
 setlocal enabledelayedexpansion
@@ -8,7 +8,7 @@ REM Colors setup (Windows 10+)
 echo.
 
 echo =====================================
-echo   Obsidian + Claude Code PKM Setup
+echo   Obsidian PKM Setup for Claude and Codex
 echo   Version 1.0 for Windows
 echo =====================================
 echo.
@@ -29,14 +29,30 @@ if %errorlevel%==0 (
     exit /b 1
 )
 
+set CLAUDE_AVAILABLE=0
+set CODEX_AVAILABLE=0
+
 REM Check for Claude Code
 where claude >nul 2>nul
 if %errorlevel%==0 (
     echo [OK] Claude Code is installed
+    set CLAUDE_AVAILABLE=1
 ) else (
     echo [WARNING] Claude Code CLI not found
     echo Install from: https://code.claude.com/docs
-    set /p CONTINUE="Continue without Claude Code? (y/n): "
+)
+
+REM Check for Codex
+where codex >nul 2>nul
+if %errorlevel%==0 (
+    echo [OK] Codex is installed
+    set CODEX_AVAILABLE=1
+) else (
+    echo [WARNING] Codex CLI not found
+)
+
+if "!CLAUDE_AVAILABLE!!CODEX_AVAILABLE!"=="00" (
+    set /p CONTINUE="Continue without Claude Code or Codex? (y/n): "
     if /i not "!CONTINUE!"=="y" exit /b 1
 )
 
@@ -77,30 +93,89 @@ echo Copying template files...
 xcopy /E /I /Y "%TEMPLATE_DIR%\*" "%VAULT_PATH%\" >nul 2>nul
 echo [OK] Vault structure created
 
+if not exist "%VAULT_PATH%\.claude" mkdir "%VAULT_PATH%\.claude"
+if not exist "%VAULT_PATH%\.codex" mkdir "%VAULT_PATH%\.codex"
+if not exist "%VAULT_PATH%\.agents" mkdir "%VAULT_PATH%\.agents"
+
+if exist "%VAULT_PATH%\.claude\skills" rmdir /S /Q "%VAULT_PATH%\.claude\skills" >nul 2>nul
+if exist "%VAULT_PATH%\.agents\skills" rmdir /S /Q "%VAULT_PATH%\.agents\skills" >nul 2>nul
+if exist "%VAULT_PATH%\.codex\skills" rmdir /S /Q "%VAULT_PATH%\.codex\skills" >nul 2>nul
+
+mklink /D "%VAULT_PATH%\.claude\skills" "%VAULT_PATH%\skills" >nul 2>nul
+if %errorlevel%==0 (
+    echo [OK] Linked .claude\skills to skills
+) else (
+    mklink /J "%VAULT_PATH%\.claude\skills" "%VAULT_PATH%\skills" >nul 2>nul
+    if %errorlevel%==0 (
+        echo [OK] Linked .claude\skills to skills via junction
+    ) else (
+        xcopy /E /I /Y "%VAULT_PATH%\skills" "%VAULT_PATH%\.claude\skills" >nul 2>nul
+        echo [WARNING] Could not create link for .claude\skills - copied skills instead
+    )
+)
+
+mklink /D "%VAULT_PATH%\.agents\skills" "%VAULT_PATH%\skills" >nul 2>nul
+if %errorlevel%==0 (
+    echo [OK] Linked .agents\skills to skills
+) else (
+    mklink /J "%VAULT_PATH%\.agents\skills" "%VAULT_PATH%\skills" >nul 2>nul
+    if %errorlevel%==0 (
+        echo [OK] Linked .agents\skills to skills via junction
+    ) else (
+        xcopy /E /I /Y "%VAULT_PATH%\skills" "%VAULT_PATH%\.agents\skills" >nul 2>nul
+        echo [WARNING] Could not create link for .agents\skills - copied skills instead
+    )
+)
+
+mklink /D "%VAULT_PATH%\.codex\skills" "%VAULT_PATH%\.agents\skills" >nul 2>nul
+if %errorlevel%==0 (
+    echo [OK] Linked legacy .codex\skills to .agents\skills
+) else (
+    mklink /J "%VAULT_PATH%\.codex\skills" "%VAULT_PATH%\.agents\skills" >nul 2>nul
+    if %errorlevel%==0 (
+        echo [OK] Linked legacy .codex\skills to .agents\skills via junction
+    ) else (
+        xcopy /E /I /Y "%VAULT_PATH%\skills" "%VAULT_PATH%\.codex\skills" >nul 2>nul
+        echo [WARNING] Could not create legacy link for .codex\skills - copied skills instead
+    )
+)
+
 echo.
 
-REM Step 4: Set Up Claude Commands
-echo Step 4: Setting Up Claude Commands
+REM Step 4: Set Up AI Agent Files
+echo Step 4: Setting Up AI Agent Files
 echo ===================================
 
-where claude >nul 2>nul
-if %errorlevel%==0 (
-    REM Commands are already in vault-template\.claude\commands\
+if "!CLAUDE_AVAILABLE!"=="1" (
+    REM Shared skills are linked into .claude\skills during setup
     REM Just need to initialize Claude
     cd /d "%VAULT_PATH%"
     
-    REM Check if commands were copied
-    if exist "%VAULT_PATH%\.claude\commands" (
-        echo [OK] Claude commands already in place
+    REM Check if the Claude skills link is in place
+    if exist "%VAULT_PATH%\.claude\skills" (
+        echo [OK] Claude skills are available
     ) else (
-        echo [WARNING] Claude commands directory not found
+        echo [WARNING] Claude skills link not found
     )
     
     REM Initialize Claude in vault
-    claude init 2>nul
-    echo [OK] Claude Code initialized in vault
+    claude init >nul 2>nul
+    if errorlevel 1 (
+        echo [WARNING] Claude Code initialization did not complete. You can run 'claude init' inside "%VAULT_PATH%" later.
+    ) else (
+        echo [OK] Claude Code initialized in vault
+    )
 ) else (
     echo [WARNING] Skipping Claude Code setup - not installed
+)
+
+if "!CODEX_AVAILABLE!"=="1" (
+    echo [OK] Codex is available - use AGENTS.md, .codex\config.toml, and the linked .agents\skills directory
+    echo [NOTE] A legacy .codex\skills link is also created during the migration
+    echo [NOTE] Native Windows Codex sessions do not run hooks yet, even though .codex\hooks.json is prepared
+) else (
+    echo [NOTE] AGENTS.md, .codex\config.toml, .codex\hooks.json, and .agents\skills were prepared even though Codex is not installed yet
+    echo [NOTE] A legacy .codex\skills link is also created during the migration
 )
 
 echo.
@@ -115,7 +190,13 @@ if exist .git (
     echo [WARNING] Git repository already exists
 ) else (
     git init >nul
-    echo [OK] Git repository initialized
+    if errorlevel 1 (
+        echo [ERROR] Failed to initialize Git repository
+        pause
+        exit /b 1
+    ) else (
+        echo [OK] Git repository initialized
+    )
 )
 
 REM Configure Git
@@ -135,7 +216,11 @@ if not "%GIT_EMAIL%"=="" (
 REM Initial commit
 git add . >nul 2>nul
 git commit -m "Initial PKM setup" >nul 2>nul
-echo [OK] Initial commit created
+if errorlevel 1 (
+    echo [WARNING] Nothing to commit
+) else (
+    echo [OK] Initial commit created
+)
 
 echo.
 
@@ -151,17 +236,70 @@ if /i "%SETUP_GITHUB%"=="y" (
         git remote add origin "!GITHUB_URL!" 2>nul || git remote set-url origin "!GITHUB_URL!"
         echo [OK] GitHub remote configured
         
+        set "PUSH_SUCCESS=0"
         set /p PUSH_NOW="Push to GitHub now? (y/n): "
         if /i "!PUSH_NOW!"=="y" (
-            git push -u origin main 2>nul || git push -u origin master
-            echo [OK] Pushed to GitHub
+            set "CURRENT_BRANCH="
+            for /f "delims=" %%I in ('git branch --show-current 2^>nul') do set "CURRENT_BRANCH=%%I"
+            if not defined CURRENT_BRANCH (
+                for /f "delims=" %%I in ('git symbolic-ref --short HEAD 2^>nul') do set "CURRENT_BRANCH=%%I"
+            )
+            if not defined CURRENT_BRANCH set "CURRENT_BRANCH=main"
+
+            git push -u origin "!CURRENT_BRANCH!" >nul 2>nul
+            if errorlevel 1 (
+                echo [WARNING] Push failed - the remote repository may already have content
+                echo.
+                echo How would you like to proceed?
+                echo   1^) Force push ^(overwrites remote content - use for fresh vault repos^)
+                echo   2^) Skip ^(push manually later^)
+                set /p PUSH_CHOICE="Choose [1/2]: "
+                echo.
+
+                if "!PUSH_CHOICE!"=="1" (
+                    echo [WARNING] Force pushing will overwrite any existing content in the remote repository
+                    set /p CONFIRM_FORCE="Are you sure? (y/n): "
+                    if /i "!CONFIRM_FORCE!"=="y" (
+                        git push -u origin "!CURRENT_BRANCH!" --force >nul 2>nul
+                        if errorlevel 1 (
+                            echo [ERROR] Force push failed
+                        ) else (
+                            echo [OK] Force pushed to GitHub
+                            set "PUSH_SUCCESS=1"
+                        )
+                    ) else (
+                        echo [NOTE] Skipping push
+                    )
+                ) else (
+                    echo [NOTE] Skipping push. You can push manually later with:
+                    echo   cd "%VAULT_PATH%" ^&^& git push -u origin !CURRENT_BRANCH!
+                )
+            ) else (
+                echo [OK] Pushed to GitHub
+                set "PUSH_SUCCESS=1"
+            )
         )
         
-        REM Set up GitHub Action
-        mkdir "%VAULT_PATH%\.github\workflows" 2>nul
-        copy "%SCRIPT_DIR%..\github-actions\claude.yml" "%VAULT_PATH%\.github\workflows\" >nul
-        echo [OK] GitHub Action workflow copied
-        echo [NOTE] Remember to add CLAUDE_CODE_OAUTH_TOKEN to repository secrets
+        REM Set up GitHub Action only if push succeeded
+        if "!PUSH_SUCCESS!"=="1" (
+            mkdir "%VAULT_PATH%\.github\workflows" 2>nul
+            copy "%SCRIPT_DIR%..\github-actions\claude.yml" "%VAULT_PATH%\.github\workflows\" >nul
+            echo [OK] GitHub Action workflow copied
+            echo.
+            echo [WARNING] GitHub Actions requires a Claude Code OAuth token to work
+            echo.
+            echo To set up the token:
+            echo   1. Get your token from: https://code.claude.com/docs/en/github-actions
+            echo   2. Go to your repo: !GITHUB_URL!/settings/secrets/actions
+            echo   3. Click 'New repository secret'
+            echo   4. Name: CLAUDE_CODE_OAUTH_TOKEN
+            echo   5. Value: [paste your token]
+            echo.
+            set /p OPEN_TOKEN_PAGE="Open token setup page in browser? (y/n): "
+            if /i "!OPEN_TOKEN_PAGE!"=="y" (
+                start "" "https://code.claude.com/docs/en/github-actions" >nul 2>nul
+            )
+        )
     )
 )
 
@@ -176,9 +314,20 @@ echo What's your personal mission or life purpose?
 echo Example: Build meaningful technology while maintaining balance
 set /p MISSION="Your mission: "
 
-if not "%MISSION%"=="" (
-    REM This is simplified - proper text replacement in batch is complex
-    echo [OK] Personal mission noted - please update CLAUDE.md manually
+if defined MISSION (
+    set "MISSION_VALUE=!MISSION!"
+    set "TARGET_CLAUDE=%VAULT_PATH%\CLAUDE.md"
+    set "TARGET_AGENTS=%VAULT_PATH%\AGENTS.md"
+    powershell -NoProfile -Command ^
+        "$mission = [Environment]::GetEnvironmentVariable('MISSION_VALUE');" ^
+        "$targets = @([Environment]::GetEnvironmentVariable('TARGET_CLAUDE'), [Environment]::GetEnvironmentVariable('TARGET_AGENTS'));" ^
+        "$patterns = @('\[CUSTOMIZE: Add your personal mission statement here\]', '\[CUSTOMIZE THIS: Add your personal mission statement or life purpose here\]');" ^
+        "foreach ($path in $targets) { if (Test-Path -LiteralPath $path) { $content = Get-Content -LiteralPath $path -Raw; foreach ($pattern in $patterns) { $content = [regex]::Replace($content, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $mission }, 1) }; Set-Content -LiteralPath $path -Encoding UTF8 -Value $content } }"
+    if errorlevel 1 (
+        echo [WARNING] Could not write personal mission automatically. Please update CLAUDE.md and AGENTS.md manually.
+    ) else (
+        echo [OK] Personal mission added
+    )
 )
 
 echo.
@@ -188,16 +337,25 @@ set /p FOCUS="Current focus: "
 REM Create first daily note (locale-agnostic date via PowerShell)
 for /f %%I in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd"') do set TODAY=%%I
 set DAILY_NOTE=%VAULT_PATH%\Daily Notes\%TODAY%.md
+set "CREATED_DAILY_NOTE=0"
 
 if not exist "%DAILY_NOTE%" (
     echo Creating your first daily note...
     copy "%VAULT_PATH%\Templates\Daily Template.md" "%DAILY_NOTE%" >nul
     echo [OK] First daily note created: %TODAY%.md
+    set "CREATED_DAILY_NOTE=1"
 )
 
 REM Inject focus into Today's Priority if provided
-if not "%FOCUS%"=="" (
-    powershell -NoProfile -Command "(Get-Content -Raw '%DAILY_NOTE%') -replace '\\*\\*Today''s Priority:\\*\\*','**Today''s Priority:** %FOCUS%' | Set-Content -Encoding UTF8 '%DAILY_NOTE%'"
+if "!CREATED_DAILY_NOTE!"=="1" if defined FOCUS (
+    set "FOCUS_VALUE=!FOCUS!"
+    set "TARGET_DAILY_NOTE=%DAILY_NOTE%"
+    powershell -NoProfile -Command ^
+        "$focus = [Environment]::GetEnvironmentVariable('FOCUS_VALUE');" ^
+        "$dailyNote = [Environment]::GetEnvironmentVariable('TARGET_DAILY_NOTE');" ^
+        "$content = Get-Content -LiteralPath $dailyNote -Raw;" ^
+        "$content = [regex]::Replace($content, '\*\*Today''s Priority:\*\*', [System.Text.RegularExpressions.MatchEvaluator]{ param($m) '**Today''s Priority:** ' + $focus }, 1);" ^
+        "Set-Content -LiteralPath $dailyNote -Encoding UTF8 -Value $content"
 )
 
 echo.
@@ -224,14 +382,15 @@ echo.
 echo Next steps:
 echo 1. Open Obsidian and select your vault folder
 echo 2. Explore the Goals folder to set your objectives
-echo 3. Start using daily notes with: claude code /daily
-echo 4. Run weekly reviews with: claude code /weekly
+echo 3. If using Claude, start with: claude code /daily
+echo 4. If using Codex, open the vault, read AGENTS.md, and run the daily workflow from .agents\skills
+echo 5. Codex defaults live in .codex\config.toml; Windows Codex sessions currently skip hooks
 echo.
 echo Quick Commands:
 echo   cd "%VAULT_PATH%"      - Navigate to your vault
-echo   claude code /onboard   - Load context into Claude
-echo   claude code /daily     - Create today's note
-echo   claude code /push      - Save changes to Git
+echo   claude code /onboard   - Claude onboarding
+echo   claude code /daily     - Claude daily workflow
+echo   codex                  - Start Codex, then point it at AGENTS.md
 echo.
 echo Read the documentation in docs\ for detailed guidance
 echo.

@@ -1,0 +1,38 @@
+# Prompt before syncing vault history to a remote.
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Pushing updates the remote vault history and should stay explicit.",
+    match = [
+        "git push",
+        "git push origin main",
+    ],
+    not_match = [
+        "git status",
+    ],
+)
+
+# Prompt before creating local commits outside the sandbox.
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "Committing records durable vault history and should stay intentional.",
+    match = [
+        "git commit -m chore",
+        "git commit --amend --no-edit",
+    ],
+    not_match = [
+        "git add .",
+    ],
+)
+
+# Forbid dangerous history rewrites outside the sandbox.
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Do not discard vault history with hard reset. Use targeted restore or ask the user first.",
+    match = [
+        "git reset --hard",
+        "git reset --hard HEAD~1",
+    ],
+)

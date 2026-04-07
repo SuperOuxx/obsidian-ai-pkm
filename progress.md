@@ -1,0 +1,50 @@
+# Progress
+
+## 2025-02-14 Session
+- Initialized planning files in project root.
+- Scanned repository root and ran a broad keyword search for Claude/Codex/provider/model references.
+- Confirmed the repository is template/documentation heavy and currently optimized for Claude Code workflows.
+- Read `vault-template/CLAUDE.md`, `.claude/settings.json`, daily skill instructions, example project context, and setup/contribution docs.
+- Selected an additive compatibility strategy: preserve Claude-native features and add Codex-native context files plus dual-agent docs.
+- Added repository-level `AGENTS.md`, vault root `AGENTS.md`, and example project `AGENTS.md`.
+- Updated `README.md`, `docs/SETUP_GUIDE.md`, `CONTRIBUTING.md`, `scripts/setup.sh`, `scripts/setup.bat`, and the Claude context files to acknowledge Codex support.
+- Verified Codex-related references with `rg`, checked `scripts/setup.sh` with `bash -n`, and fixed a line-ending issue discovered during verification.
+- Moved shared skills into `vault-template/skills/` and removed duplicated template skill directories.
+- Updated setup scripts to create `.claude/skills` and `.codex/skills` links to `skills/`, with Windows fallbacks to junction or copy when symlink creation fails.
+- Updated shared skill docs so path guidance covers both `.claude/` and `.codex/` where relevant.
+- Compared `vault-template/.claude` and `vault-template/.codex`; confirmed the current `.codex/*` tree is effectively a path-adjusted copy of the Claude tree.
+- Verified local Codex CLI availability (`@openai/codex@0.101.0`) and checked runtime help output for its documented config entrypoint.
+- Cross-checked `.codex` template conventions against official OpenAI Codex docs for config, hooks, rules, skills, subagents, personality, and `AGENTS.md`.
+- Identified functional gaps: `.codex/settings.json` is not the Codex config format, copied markdown agents/rules are not native Codex formats, hooks are Windows-disabled and mismatched to current matcher semantics, and `.codex/skills` is not the documented skill discovery path.
+- Replaced `.codex/agents/*.md` with native `.toml` subagents for `goal-aligner`, `weekly-reviewer`, `note-organizer`, and `inbox-processor`.
+- Replaced `.codex/rules/*.md` with native `.rules` execpolicy files and validated them using `codex execpolicy check`.
+- Updated `vault-template/AGENTS.md`, `README.md`, `CONTRIBUTING.md`, and the adopt/upgrade skill docs so Codex agent and rule maintenance now point at `.toml` subagents and `.rules` execpolicy files.
+- Added `vault-template/.codex/config.toml` with native Codex defaults and `personality = "pragmatic"`.
+- Added `vault-template/.codex/hooks.json` and moved Codex hook behavior onto helper scripts in `vault-template/.codex/scripts/`.
+- Removed `vault-template/.codex/settings.json`, removed the copied Codex hook scripts under `.codex/hooks/`, and removed the fake Codex `output-styles/` directory.
+- Updated `README.md`, `docs/SETUP_GUIDE.md`, `scripts/setup.sh`, `scripts/setup.bat`, and the adopt/upgrade skill docs so they now describe Codex in terms of `config.toml`, `hooks.json`, `scripts/*.sh`, and `AGENTS.md`.
+- Validated `hooks.json`/`config.toml` parsing and exercised the new helper scripts from `vault-template/` to confirm they produce expected context output.
+- Re-audited the remaining Codex surface against the current official docs and repository state.
+- Confirmed the unresolved native gap is skills discovery: the repo still routes Codex workflows through `.codex/skills`, while Codex's native project skill path is `.agents/skills`.
+- Confirmed that the remaining work is primarily path migration and documentation/setup cleanup rather than more `.codex/config.toml`, hook, subagent, or rules changes.
+- Switched the repository's internal Codex path guidance to `.agents/skills` in `AGENTS.md`, `vault-template/AGENTS.md`, and the adopt workflow spec.
+- Added a transition note in `vault-template/AGENTS.md` so older vaults can still fall back to `skills/<name>/SKILL.md` or legacy `.codex/skills/<name>/SKILL.md` until setup scripts are updated.
+- Added `vault-template/.agents/README.md` to reserve the native Codex project-agent namespace without introducing a checked-in symlink.
+- Revalidated `vault-template/.codex/scripts/skill-discovery.sh` with `bash -n` and a runtime probe from `vault-template/`; it still works and now prints `.agents/skills` as the native Codex location.
+- Updated `scripts/setup.sh` so installation now creates `.agents/skills -> ../skills` and a legacy `.codex/skills -> ../.agents/skills` compatibility link.
+- Updated `scripts/setup.bat` so installation now creates `.agents\skills` as the primary Codex path and links legacy `.codex\skills` to it when possible, falling back to copy if linking fails.
+- Re-ran `bash -n scripts/setup.sh` successfully after the setup migration changes.
+- Audited `scripts/setup.sh` against `scripts/setup.bat` and confirmed the Windows script remains a reduced implementation rather than a full parity port; the main gaps are mission templating, `claude init` failure handling, GitHub push/error recovery behavior, and when the focus text is injected into the daily note.
+- Brought `scripts/setup.bat` up to parity on the audited gaps: it now checks `claude init` and `git init` results, uses current-branch push flow with force-push recovery, gates GitHub Action copying on successful push, writes mission text into both root instruction files, and only injects focus into a newly created daily note.
+- Fixed the matching mission placeholder in `scripts/setup.sh` so it updates both `CLAUDE.md` and `AGENTS.md` correctly.
+- Verified `scripts/setup.sh` still passes `bash -n`.
+- Verified the new batch mission replacement logic with a focused batch snippet against copied `CLAUDE.md` and `AGENTS.md`; both placeholders were replaced with `Ship useful systems`.
+- Verified the new batch focus-injection logic with focused batch snippets:
+  - when `CREATED_DAILY_NOTE=1`, `**Today's Priority:**` becomes `**Today's Priority:** Deep work`
+  - when `CREATED_DAILY_NOTE=0`, the daily note remains unchanged
+- Added `docs/CLAUDE_CODEX_PARALLEL_GUIDE.md`, a Chinese side-by-side usage manual for the same vault that covers startup patterns, task mapping, config surfaces, platform differences, recommended operating modes, and prompt templates for both agents.
+- Added `docs/CODEX_AGENT_CONCEPT_MAP.md`, a Chinese comparison table that separates Codex `AGENTS.md`, `.codex/agents/*.toml`, and `.agents/skills/*/SKILL.md` using current official docs, and maps each concept back to the corresponding files in this repository.
+- Scanned all markdown files with targeted mojibake patterns (broken dash/arrow/emoji markers plus replacement chars) and confirmed only `README.md` and `vault-template/skills/adopt/SKILL.md` were actually corrupted.
+- Rewrote those two files in UTF-8 after replacing the bad symbols with ASCII-safe equivalents; removed the BOM from `README.md` as part of the rewrite.
+- Re-ran the mojibake scan after the rewrite; it returned no remaining matches across repository markdown files.
+- Added `scripts/check-markdown-mojibake.py` plus `.sh` / `.bat` wrappers so the same markdown-only mojibake scan can be rerun on demand or plugged into CI with a failing exit code.

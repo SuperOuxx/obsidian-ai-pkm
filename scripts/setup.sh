@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Obsidian + Claude Code PKM Setup Script
+# Obsidian PKM Setup Script for Claude Code and Codex
 # This script automates the initial setup of your PKM system
 
 set -e  # Exit on error
@@ -42,6 +42,24 @@ command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
+create_skills_link() {
+    local link_path="$1"
+    local target_path="$2"
+
+    if [ -L "$link_path" ]; then
+        rm -f "$link_path"
+    elif [ -e "$link_path" ]; then
+        rm -rf "$link_path"
+    fi
+
+    if ln -s "$target_path" "$link_path" 2>/dev/null; then
+        print_success "Linked $link_path -> $target_path"
+    else
+        cp -r "$VAULT_PATH/skills" "$link_path"
+        print_warning "Symlink creation failed for $link_path; copied skills directory instead"
+    fi
+}
+
 # Step 1: Check Prerequisites
 echo -e "\n${BLUE}Step 1: Checking Prerequisites${NC}"
 echo "================================"
@@ -55,13 +73,26 @@ else
     exit 1
 fi
 
-# Check for Claude Code
+CLAUDE_AVAILABLE=false
+CODEX_AVAILABLE=false
+
 if command_exists claude; then
     print_success "Claude Code is installed ($(claude --version 2>/dev/null || echo 'version check failed'))"
+    CLAUDE_AVAILABLE=true
 else
     print_warning "Claude Code CLI not found"
     echo "Install from: https://code.claude.com/docs"
-    read -p "Continue without Claude Code? (y/n): " -n 1 -r
+fi
+
+if command_exists codex; then
+    print_success "Codex is installed ($(codex --version 2>/dev/null || echo 'version check failed'))"
+    CODEX_AVAILABLE=true
+else
+    print_warning "Codex CLI not found"
+fi
+
+if [ "$CLAUDE_AVAILABLE" = false ] && [ "$CODEX_AVAILABLE" = false ]; then
+    read -p "Continue without Claude Code or Codex? (y/n): " -n 1 -r
     echo
     if [[ ! $REPLY =~ ^[Yy]$ ]]; then
         exit 1
@@ -113,20 +144,28 @@ cp -r "$TEMPLATE_DIR"/* "$VAULT_PATH/" 2>/dev/null || true
 cp -r "$TEMPLATE_DIR"/.* "$VAULT_PATH/" 2>/dev/null || true
 print_success "Vault structure created"
 
-# Step 4: Set Up Claude Commands
-echo -e "\n${BLUE}Step 4: Setting Up Claude Commands${NC}"
+mkdir -p "$VAULT_PATH/.claude" "$VAULT_PATH/.codex" "$VAULT_PATH/.agents"
+create_skills_link "$VAULT_PATH/.claude/skills" "../skills"
+create_skills_link "$VAULT_PATH/.agents/skills" "../skills"
+create_skills_link "$VAULT_PATH/.codex/skills" "../.agents/skills"
+if [ -d "$VAULT_PATH/.codex/scripts" ]; then
+    chmod +x "$VAULT_PATH"/.codex/scripts/*.sh 2>/dev/null || true
+fi
+
+# Step 4: Set Up AI Agent Files
+echo -e "\n${BLUE}Step 4: Setting Up AI Agent Files${NC}"
 echo "======================================"
 
-if command_exists claude; then
-    # Commands are already in vault-template/.claude/commands/
-    # Just need to initialize Claude
+if [ "$CLAUDE_AVAILABLE" = true ]; then
+    # Shared skills are linked into .claude/skills during setup.
+    # Just need to initialize Claude.
     cd "$VAULT_PATH"
     
-    # Check if commands were copied
-    if [ -d "$VAULT_PATH/.claude/commands" ]; then
-        print_success "Claude commands already in place"
+    # Check if the Claude skills link is in place
+    if [ -e "$VAULT_PATH/.claude/skills" ]; then
+        print_success "Claude skills are available"
     else
-        print_warning "Claude commands directory not found"
+        print_warning "Claude skills link not found"
     fi
     
     # Initialize Claude in vault
@@ -137,6 +176,19 @@ if command_exists claude; then
     fi
 else
     print_warning "Skipping Claude Code setup (not installed)"
+fi
+
+if [ "$CODEX_AVAILABLE" = true ]; then
+    print_success "Codex is available. Use AGENTS.md, .codex/config.toml, and the linked .agents/skills directory."
+    print_info "A legacy .codex/skills link is also created during the migration so older prompts keep working."
+    if [[ "$OSTYPE" == "msys"* || "$OSTYPE" == "cygwin"* || "$OSTYPE" == "win32" ]]; then
+        print_warning "Codex hooks are configured, but native Windows Codex sessions do not run hooks yet."
+    else
+        print_info "Codex hooks are configured via .codex/hooks.json and helper scripts in .codex/scripts/."
+    fi
+else
+    print_info "Codex is not installed right now, but AGENTS.md, .codex/config.toml, .codex/hooks.json, and .agents/skills were prepared for later use."
+    print_info "A legacy .codex/skills link is also created during the migration."
 fi
 
 # Step 5: Initialize Git
@@ -271,13 +323,20 @@ echo "(Example: 'Build meaningful technology while maintaining balance')"
 read -p "Your mission: " MISSION
 
 if [ -n "$MISSION" ]; then
-    # Update CLAUDE.md
     if [[ "$OSTYPE" == "darwin"* ]]; then
-        # macOS
-        sed -i '' "s/\[CUSTOMIZE THIS: Add your personal mission statement or life purpose here\]/$MISSION/" "$VAULT_PATH/CLAUDE.md"
+        if [ -f "$VAULT_PATH/CLAUDE.md" ]; then
+            sed -i '' "s/\[CUSTOMIZE: Add your personal mission statement here\]/$MISSION/" "$VAULT_PATH/CLAUDE.md"
+        fi
+        if [ -f "$VAULT_PATH/AGENTS.md" ]; then
+            sed -i '' "s/\[CUSTOMIZE THIS: Add your personal mission statement or life purpose here\]/$MISSION/" "$VAULT_PATH/AGENTS.md"
+        fi
     else
-        # Linux
-        sed -i "s/\[CUSTOMIZE THIS: Add your personal mission statement or life purpose here\]/$MISSION/" "$VAULT_PATH/CLAUDE.md"
+        if [ -f "$VAULT_PATH/CLAUDE.md" ]; then
+            sed -i "s/\[CUSTOMIZE: Add your personal mission statement here\]/$MISSION/" "$VAULT_PATH/CLAUDE.md"
+        fi
+        if [ -f "$VAULT_PATH/AGENTS.md" ]; then
+            sed -i "s/\[CUSTOMIZE THIS: Add your personal mission statement or life purpose here\]/$MISSION/" "$VAULT_PATH/AGENTS.md"
+        fi
     fi
     print_success "Personal mission added"
 fi
@@ -328,14 +387,15 @@ echo ""
 echo "Next steps:"
 echo "1. Open Obsidian and select your vault folder"
 echo "2. Explore the Goals folder to set your objectives"
-echo "3. Start using daily notes with: claude code /daily"
-echo "4. Run weekly reviews with: claude code /weekly"
+echo "3. If using Claude, start with: claude code /daily"
+echo "4. If using Codex, open the vault, read AGENTS.md, and run the daily workflow from .agents/skills"
+echo "5. Codex defaults live in .codex/config.toml; on non-Windows sessions hooks run from .codex/hooks.json"
 echo ""
 echo "Quick Commands:"
 echo "  cd \"$VAULT_PATH\"     # Navigate to your vault"
-echo "  claude code /onboard  # Load context into Claude"
-echo "  claude code /daily    # Create today's note"
-echo "  claude code /push     # Save changes to Git"
+echo "  claude code /onboard  # Claude onboarding"
+echo "  claude code /daily    # Claude daily workflow"
+echo "  codex                 # Start Codex, then point it at AGENTS.md"
 echo ""
 print_info "Read the documentation in docs/ for detailed guidance"
 print_success "Happy note-taking! 🚀"

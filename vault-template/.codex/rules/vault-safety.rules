@@ -1,0 +1,38 @@
+# Prompt before destructive filesystem deletion commands outside the sandbox.
+prefix_rule(
+    pattern = ["rm"],
+    decision = "prompt",
+    justification = "Deleting vault files can remove notes and links permanently.",
+    match = [
+        "rm note.md",
+        "rm -rf Archives/OldProject",
+    ],
+)
+
+prefix_rule(
+    pattern = ["rmdir"],
+    decision = "prompt",
+    justification = "Removing directories can delete vault structure and note collections.",
+    match = [
+        "rmdir old-folder",
+    ],
+)
+
+prefix_rule(
+    pattern = ["del"],
+    decision = "prompt",
+    justification = "Deleting files from the vault should require confirmation.",
+    match = [
+        "del old-note.md",
+    ],
+)
+
+prefix_rule(
+    pattern = ["Remove-Item"],
+    decision = "prompt",
+    justification = "PowerShell deletion commands should be reviewed before removing vault content.",
+    match = [
+        "Remove-Item old-note.md",
+        "Remove-Item -Recurse old-folder",
+    ],
+)

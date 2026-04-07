@@ -1,0 +1,60 @@
+# Findings
+
+## 2025-02-14
+- Repository root currently has no `task_plan.md`, `findings.md`, or `progress.md`; created for this task.
+- Root search shows strong Claude-only coupling across `README.md`, `docs/*`, `scripts/setup.*`, `github-actions/claude.yml`, and `vault-template/CLAUDE.md`.
+- The compatibility work likely centers on documentation, template context files, and bootstrap scripts rather than application code, because this repo is a vault/template project.
+- `vault-template/.claude/skills/*/SKILL.md` already contains the operational workflows. Codex does not need a parallel skill implementation if the vault exposes those workflows through `AGENTS.md`.
+- The highest-value additive changes are:
+  - root and project-level `AGENTS.md`
+  - README/setup guidance for Claude vs Codex entry paths
+  - setup script messaging that treats Claude as optional instead of the only supported agent
+- `scripts/setup.sh` must stay LF-terminated or Bash parsing breaks on Windows-based edits; validation caught and fixed this.
+- Root repo compatibility matters too: adding a repository-level `AGENTS.md` gives Codex contributors the same guardrails as Claude contributors.
+- Duplicating skills under both `.claude/skills` and `.codex/skills` is avoidable. A shared `skills/` directory plus setup-created links is the cleaner repository layout.
+- `vault-template/.codex/*` is currently almost a direct copy of `vault-template/.claude/*`. `git diff --no-index` shows only two file-level differences: `hooks/skill-discovery.sh` and `settings.json`, and both are path substitutions from `.claude` to `.codex`.
+- The copied `.codex/agents/*.md` files are not Codex-native subagents. Official Codex docs define subagents as `.codex/agents/*.toml`, while the template currently ships Claude-style markdown agent files with fields like `model: sonnet`.
+- The copied `.codex/settings.json` is not a documented Codex config entrypoint. Official Codex uses `~/.codex/config.toml` and repo-local `.codex/config.toml`; local `codex --help` also points overrides at `~/.codex/config.toml`.
+- The copied `.codex/hooks/*` scripts are not wired in a Codex-native way because Codex discovers hooks from `.codex/hooks.json`, behind the `codex_hooks = true` feature flag in `config.toml`, not from `settings.json`.
+- Even if hook wiring were migrated, the current `PostToolUse` matcher value `Write|Edit` would not fire in current Codex. Official hooks docs say current `PreToolUse` and `PostToolUse` events only emit `Bash`.
+- Official Codex docs explicitly state hooks are currently disabled on Windows, so the current Windows setup path cannot rely on `.codex/hooks/*` for functional parity.
+- The copied `.codex/rules/*.md` files are not Codex-native rules. Official Codex uses `.rules` files under `.codex/rules/` or `~/.codex/rules/`, not markdown convention documents.
+- No official Codex support was found for a scanned `.codex/output-styles/` directory. Codex documents personality via `personality = "..."` in `config.toml` and `/personality`, which is a different mechanism from Claude output-style markdown files.
+- No official Codex support was found for auto-discovering helper scripts from `.codex/scripts/`. Scripts can still exist as helper assets, but `statusline.sh` is currently just a copied Claude artifact, not a Codex feature.
+- The shared-skills symlink strategy improves repository hygiene, but the target location is still not Codex-native. Official Codex scans `.agents/skills` from the working directory upward, not `.codex/skills`.
+- Implemented native Codex subagents under `vault-template/.codex/agents/*.toml` with explicit sandbox modes and focused `developer_instructions` derived from the prior Claude agent behavior.
+- Implemented native Codex execpolicy files under `vault-template/.codex/rules/*.rules`; `codex execpolicy check` validates `git push` as `prompt`, `git reset --hard` as `forbidden`, and `Remove-Item ...` as `prompt`.
+- Preserved the old markdown rule intent by moving vault conventions into `vault-template/AGENTS.md`, because Codex `.rules` cannot represent markdown/project-writing guidance.
+- Replaced the non-native `.codex/settings.json` with native `vault-template/.codex/config.toml` and `vault-template/.codex/hooks.json`.
+- Replaced copied `.codex/hooks/*.sh` with native hook registration in `hooks.json` plus explicit helper scripts under `vault-template/.codex/scripts/`.
+- Removed the fake Codex `output-styles` implementation. The former coach behavior now maps to `personality = "pragmatic"` plus an accountability-coach instruction path in `vault-template/AGENTS.md`.
+- Verified the new Codex config files parse successfully (`json.load` for `hooks.json`, `tomllib` for `config.toml`).
+- Verified the new hook helper scripts with `bash -n`, plus runtime checks for `statusline.sh`, `session-context.sh`, and `skill-discovery.sh` from `vault-template/`.
+- Codex hooks still remain platform-limited: the template now uses the right native files, but native Windows Codex sessions still will not execute hooks.
+- Re-audit confirms the main remaining non-native Codex area is skills discovery and invocation. Official Codex discovers repo skills from `.agents/skills`, but this repo still installs and documents them as `.codex/skills`.
+- Residual non-native `.codex/skills` references remain in root docs, setup output, and vault guidance, including `README.md`, `docs/SETUP_GUIDE.md`, `scripts/setup.sh`, `scripts/setup.bat`, `AGENTS.md`, and `vault-template/AGENTS.md`.
+- The setup scripts still create `.codex/skills -> ../skills` links. This is repository-convenient, but not Codex-native.
+- `vault-template/.codex/scripts/skill-discovery.sh` already probes `.agents/skills` first, then falls back to `skills`, `.codex/skills`, and `.claude/skills`. That makes it more resilient, but it also confirms the repository has not fully switched to the native Codex skill location yet.
+- No new evidence was found that `.codex/config.toml`, `.codex/hooks.json`, `.codex/agents/*.toml`, or `.codex/rules/*.rules` are still copied Claude artifacts; those areas now appear natively structured.
+- Started the skills-path migration by changing the template's Codex-facing instructions from `.codex/skills/*` to `.agents/skills/*` and by updating the adopt workflow spec to provision `.agents/skills/` rather than `.codex/skills/`.
+- Added `vault-template/.agents/README.md` to document that `.agents/skills -> ../skills` is the intended installed-vault mapping, while avoiding a checked-in symlink because this repo currently has `core.symlinks=false`.
+- Public docs and setup scripts still reference `.codex/skills`; that is now clearly the next migration phase rather than an unresolved format question.
+- Updated `scripts/setup.sh` and `scripts/setup.bat` so new vaults now provision `.agents/skills` as the primary Codex path.
+- Both setup scripts also keep creating a legacy `.codex/skills` link during the migration window, so old prompts and stale docs do not break immediately.
+- `scripts/setup.sh` passes `bash -n` after the migration changes. `setup.bat` was updated by static inspection only; no interactive Windows run was performed.
+- `scripts/setup.bat` is still not functionally aligned with `scripts/setup.sh`. The batch script does not write the user's mission into `CLAUDE.md` and `AGENTS.md`, does not check whether `claude init` succeeded, hardcodes `git push` to `main`/`master` without the shell script's current-branch + force-push recovery flow, and injects today's focus into an existing daily note instead of only when creating a new one.
+- `scripts/setup.bat` now matches the shell flow on the previously identified gaps:
+  - writes the mission into both `CLAUDE.md` and `AGENTS.md`
+  - checks `claude init` success before claiming initialization worked
+  - checks `git init` success before continuing
+  - uses the current branch for `git push`, offers force-push recovery, and only copies the GitHub Action workflow after a successful push
+  - only injects focus into `**Today's Priority:**` when it just created the daily note
+- While implementing parity, a latent shell-side mismatch was fixed too: `scripts/setup.sh` had been targeting the wrong `CLAUDE.md` mission placeholder string, so mission customization would not have updated `CLAUDE.md` correctly.
+- Full unattended `setup.bat` runs remain awkward to validate end-to-end because `xcopy` and related interactive Windows commands can consume redirected stdin. The content-mutating paths were therefore verified with focused batch snippets that execute the same mission and daily-note code used in `setup.bat`.
+- Added `docs/CLAUDE_CODEX_PARALLEL_GUIDE.md` as a dedicated side-by-side operator manual for using Claude and Codex against the same vault. The guide intentionally treats `.agents/skills` as the Codex primary path, notes that `.codex/skills` is migration-only compatibility, and explains the Windows-native Codex hooks limitation.
+- Codex 官方术语需要严格区分三套机制：`AGENTS.md` 是项目说明，不是 agent 实体；`.codex/agents/*.toml` 才是 custom agents / subagents；`.agents/skills/*/SKILL.md` 是 skills。新加的 `docs/CODEX_AGENT_CONCEPT_MAP.md` 已把这三者的边界、适用场景和本仓库映射单独整理出来。
+- Markdown 文档排查确认这次是“真实文件内容损坏”，不是 PowerShell 显示假象。全仓 `*.md` 用典型 mojibake 标记扫描后，实际命中的文件只有 `README.md` 和 `vault-template/skills/adopt/SKILL.md`。
+- `README.md` 的损坏主要是方向箭头、破折号、轮询 emoji 和分隔符被写成了异常码点；`vault-template/skills/adopt/SKILL.md` 的损坏主要是箭头、破折号和勾选符号。
+- 这轮修复采取保守策略：只把损坏符号替换成 ASCII 等价形式（`-->`、`->`、`-`），并在写回时统一成 UTF-8 无 BOM，避免再次引入终端或批处理环境下的编码噪音。
+- 新增了仓库级检查脚本：`scripts/check-markdown-mojibake.py`。它默认扫描仓库里的 `*.md`，发现典型 mojibake 标记（如 replacement char、`鈥`、`鈫`、`鈹`、`馃`、`锟`）就输出文件/行号并返回非零退出码。
+- 同时补了 `scripts/check-markdown-mojibake.sh` 和 `scripts/check-markdown-mojibake.bat` 包装，方便在 macOS/Linux、Windows 和 CI 里统一调用。

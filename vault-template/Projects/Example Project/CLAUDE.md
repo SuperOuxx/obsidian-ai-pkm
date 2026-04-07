@@ -1,5 +1,7 @@
 # Project Context: Learning Spanish
 
+Codex users should use the sibling `AGENTS.md` file for the same project context.
+
 ## Project Overview
 This is an example project showing how to structure a learning project in your PKM system. Replace this with your actual project details.
 

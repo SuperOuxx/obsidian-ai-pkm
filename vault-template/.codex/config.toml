@@ -1,0 +1,10 @@
+# Project-scoped Codex defaults for this vault.
+# Hooks are currently disabled on native Windows Codex sessions.
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+personality = "pragmatic"
+model_reasoning_effort = "medium"
+
+[features]
+codex_hooks = true

@@ -1,5 +1,7 @@
 # Obsidian PKM Vault Context
 
+Codex users should open `AGENTS.md` in the same folder. Keep `CLAUDE.md` and `AGENTS.md` aligned when customizing this vault.
+
 ## System Purpose
 [CUSTOMIZE: Add your personal mission statement here]
 
@@ -11,7 +13,7 @@
 |--------|---------|
 | `Daily Notes/` | Daily journal entries (`YYYY-MM-DD.md`) |
 | `Goals/` | Goal cascade (3-year → yearly → monthly → weekly) |
-| `Projects/` | Active projects with their own `CLAUDE.md` |
+| `Projects/` | Active projects with their own `CLAUDE.md` and `AGENTS.md` |
 | `Templates/` | Reusable note structures |
 | `Archives/` | Completed/inactive content |
 | `Inbox/` | Uncategorized captures (optional) |

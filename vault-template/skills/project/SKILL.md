@@ -2,7 +2,6 @@
 name: project
 description: Create, track, and archive projects linked to goals. The bridge between goals and daily tasks. Use for project creation, status dashboards, and archiving completed work.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, TaskCreate, TaskUpdate, TaskList, TaskGet
-model: sonnet
 user-invocable: true
 ---
 
@@ -32,56 +31,56 @@ Creates a new project folder with a CLAUDE.md context file, interactively linked
 4. Create `Projects/<ProjectName>/CLAUDE.md` with structure below
 5. If linked to a goal, add `[[Projects/<ProjectName>]]` reference in the yearly goals file
 
-**Project CLAUDE.md Template:**
+**项目 CLAUDE.md 模板：**
 ```markdown
-# Project: <Name>
+# 项目：<名称>
 
-## Overview
-[Brief description of what this project achieves]
+## 概览
+[简要描述此项目实现的成果]
 
-## Goal Link
-Supports: [[1. Yearly Goals#<Goal Name>]]
+## 目标链接
+支撑目标：[[1. Yearly Goals#<目标名称>]]
 
-## Status
-- **Phase:** Planning | Active | Review | Complete
-- **Progress:** 0%
-- **Started:** <date>
-- **Target:** <date>
+## 状态
+- **阶段：** 规划中 | 活跃 | 评审 | 已完成
+- **进度：** 0%
+- **启动日期：** <日期>
+- **目标日期：** <日期>
 
-## Key Decisions
-- [Decision 1] - [Date] - [Rationale]
+## 关键决策
+- [决策 1] - [日期] - [依据/理由]
 
-## Next Actions
-- [ ] [First concrete step]
-- [ ] [Second step]
+## 后续行动
+- [ ] [第一个具体的行动步骤]
+- [ ] [第二个步骤]
 
-## Notes
-[Running log of updates, blockers, learnings]
+## 备注
+[运行中的更新日志、阻碍因素、学习心得]
 ```
 
 ### `/project status`
 
-Scans all `Projects/*/CLAUDE.md` files and displays a dashboard.
+扫描所有 `Projects/*/CLAUDE.md` 文件并显示仪表盘。
 
-**Steps:**
-1. Glob for `Projects/*/CLAUDE.md`
-2. Read each file, extract: name, status/phase, progress%, goal linkage, next action
-3. Display dashboard table
+**步骤：**
+1. 全局匹配 `Projects/*/CLAUDE.md`
+2. 读取每个文件，提取：名称、状态/阶段、进度%、目标链接、后续行动
+3. 显示仪表盘表格
 
-**Output Format:**
+**输出格式：**
 ```markdown
-## Project Dashboard
+## 项目仪表盘
 
-| Project | Phase | Progress | Goal | Next Action |
+| 项目 | 阶段 | 进度 | 目标 | 下一步行动 |
 |---------|-------|----------|------|-------------|
-| ProjectA | Active | 60% | [[Goal 1]] | Review PR |
-| ProjectB | Planning | 10% | [[Goal 3]] | Draft spec |
+| 项目 A | 活跃 | 60% | [[目标 1]] | 评审 PR |
+| 项目 B | 规划中 | 10% | [[目标 3]] | 起草规范 |
 
-### Summary
-- Active projects: N
-- Total progress (weighted): X%
-- Projects without goal link: [list]
-- Stalled projects (no update in 14+ days): [list]
+### 摘要
+- 活跃项目：N
+- 总进度 (加权)：X%
+- 无目标链接的项目：[列表]
+- 停滞项目 (14天以上未更新)：[列表]
 ```
 
 ### `/project archive <name>`

@@ -1,259 +1,259 @@
-# Project: [PROJECT NAME]
+# 项目：[项目名称]
 
-## 📋 Project Overview
+## 📋 项目概览
 
-### Purpose
-*Why does this project exist? What problem does it solve?*
+### 项目目标/意义
+*为什么启动这个项目？它解决了什么问题？*
 
-[CUSTOMIZE: Clear statement of project purpose]
+[自定义：对项目目的的清晰陈述]
 
-### Success Criteria
-*How will we know when this project is complete and successful?*
+### 验收标准
+*我们如何知道项目何时完成并取得成功？*
 
-1. [Specific, measurable outcome]
-2. [Specific, measurable outcome]
-3. [Specific, measurable outcome]
+1. [具体的、可衡量的结果]
+2. [具体的、可衡量的结果]
+3. [具体的、可衡量的结果]
 
-### Timeline
-- **Start Date:** {{date:YYYY-MM-DD}}
-- **Target Completion:** [DATE]
-- **Actual Completion:** [To be filled]
+### 时间线
+- **开始日期：** {{date:YYYY-MM-DD}}
+- **目标完成：** [日期]
+- **实际完成：** [待填写]
 
-### Priority Level
-- [ ] 🔴 Critical - Business/Life Essential
-- [ ] 🟡 Important - Significant Impact
-- [ ] 🟢 Nice to Have - Improvement/Enhancement
-
----
-
-## 🎯 Goals & Objectives
-
-### Primary Goal
-[CUSTOMIZE: Main goal this project achieves]
-
-### Supporting Objectives
-1. [Objective that supports the goal]
-2. [Objective that supports the goal]
-3. [Objective that supports the goal]
-
-### Link to Annual Goals
-*How does this connect to [[1. Yearly Goals]]?*
-
-[Explain connection]
+### 优先级
+- [ ] 🔴 紧急 - 事业/生活关键
+- [ ] 🟡 重要 - 具有重大影响
+- [ ] 🟢 锦上添花 - 改进/增强
 
 ---
 
-## 👥 Stakeholders
+## 🎯 目标与指标
 
-### Project Owner
-- **Name:** [Your name or responsible party]
-- **Role:** [Decision maker]
+### 主要目标
+[自定义：此项目实现的核心目标]
 
-### Team Members / Collaborators
-- **[Name]:** [Role/Responsibility]
-- **[Name]:** [Role/Responsibility]
+### 支撑指标
+1. [支持目标的指标]
+2. [支持目标的指标]
+3. [支持目标的指标]
 
-### External Dependencies
-- **[Person/Team]:** [What they provide]
-- **[Person/Team]:** [What they provide]
+### 与年度目标的联系
+*这如何与 [[1. Yearly Goals|年度目标]] 相关联？*
 
----
-
-## 📊 Scope
-
-### In Scope
-*What this project WILL include*
-- ✅ [Included deliverable/feature]
-- ✅ [Included deliverable/feature]
-- ✅ [Included deliverable/feature]
-
-### Out of Scope
-*What this project WILL NOT include*
-- ❌ [Excluded item - save for later]
-- ❌ [Excluded item - save for later]
-- ❌ [Excluded item - save for later]
-
-### Constraints
-- **Budget:** [If applicable]
-- **Time:** [Hard deadlines]
-- **Resources:** [Limitations]
+[解释关联性]
 
 ---
 
-## 🗺️ Milestones & Phases
+## 👥 利益相关者
 
-### Phase 1: [PHASE NAME]
-**Target Date:** [DATE]
-**Status:** [Not Started/In Progress/Complete]
+### 项目负责人
+- **姓名：** [你的姓名或负责方]
+- **角色：** [决策者]
 
-Key Deliverables:
-- [ ] [Deliverable 1]
-- [ ] [Deliverable 2]
-- [ ] [Deliverable 3]
+### 团队成员 / 协作人员
+- **[姓名]：** [角色/职责]
+- **[姓名]：** [角色/职责]
 
-### Phase 2: [PHASE NAME]
-**Target Date:** [DATE]
-**Status:** [Not Started/In Progress/Complete]
-
-Key Deliverables:
-- [ ] [Deliverable 1]
-- [ ] [Deliverable 2]
-- [ ] [Deliverable 3]
-
-### Phase 3: [PHASE NAME]
-**Target Date:** [DATE]
-**Status:** [Not Started/In Progress/Complete]
-
-Key Deliverables:
-- [ ] [Deliverable 1]
-- [ ] [Deliverable 2]
-- [ ] [Deliverable 3]
+### 外部依赖
+- **[个人/团队]：** [他们提供的支持/产出]
+- **[个人/团队]：** [他们提供的支持/产出]
 
 ---
 
-## ✅ Task List
+## 📊 范围
 
-### Current Sprint/Week
-- [ ] **Priority 1:** [Task] - Due: [DATE]
-- [ ] **Priority 2:** [Task] - Due: [DATE]
-- [ ] **Priority 3:** [Task] - Due: [DATE]
+### 包含在内
+*本项目将包含的内容*
+- ✅ [包含的交付物/功能]
+- ✅ [包含的交付物/功能]
+- ✅ [包含的交付物/功能]
 
-### Backlog
-- [ ] [Future task]
-- [ ] [Future task]
-- [ ] [Future task]
+### 排除在外
+*本项目将不包含的内容*
+- ❌ [排除项 - 留待以后处理]
+- ❌ [排除项 - 留待以后处理]
+- ❌ [排除项 - 留待以后处理]
 
-### Completed
-- [x] [Completed task] - [DATE]
-- [x] [Completed task] - [DATE]
-
----
-
-## 📝 Project Log
-
-### [DATE] - [TITLE]
-**What happened:** [Brief description]
-**Decision made:** [If applicable]
-**Next steps:** [Action items]
-
-### [DATE] - [TITLE]
-**What happened:** [Brief description]
-**Decision made:** [If applicable]
-**Next steps:** [Action items]
+### 约束条件
+- **预算：** [如果适用]
+- **时间：** [硬性截止日期]
+- **资源：** [限制因素]
 
 ---
 
-## 🚧 Risks & Issues
+## 🗺️ 里程碑与阶段
 
-### Active Risks
-1. **Risk:** [Description]
-   - **Impact:** [High/Medium/Low]
-   - **Mitigation:** [How to prevent/handle]
+### 第 1 阶段：[阶段名称]
+**目标日期：** [日期]
+**状态：** [未开始/进行中/已完成]
 
-2. **Risk:** [Description]
-   - **Impact:** [High/Medium/Low]
-   - **Mitigation:** [How to prevent/handle]
+关键交付物：
+- [ ] [交付物 1]
+- [ ] [交付物 2]
+- [ ] [交付物 3]
 
-### Current Issues
-1. **Issue:** [Description]
-   - **Status:** [Investigating/Resolving/Blocked]
-   - **Owner:** [Who's handling]
-   - **Resolution:** [Plan to fix]
+### 第 2 阶段：[阶段名称]
+**目标日期：** [日期]
+**状态：** [未开始/进行中/已完成]
 
----
+关键交付物：
+- [ ] [交付物 1]
+- [ ] [交付物 2]
+- [ ] [交付物 3]
 
-## 💰 Resources & Budget
+### 第 3 阶段：[阶段名称]
+**目标日期：** [日期]
+**状态：** [未开始/进行中/已完成]
 
-### Time Investment
-- **Estimated Hours:** [X hours]
-- **Actual Hours:** [Track as you go]
-
-### Financial Investment
-- **Budget:** $[Amount]
-- **Spent:** $[Amount]
-- **Remaining:** $[Amount]
-
-### Tools & Resources Needed
-- [Tool/Resource 1]
-- [Tool/Resource 2]
-- [Tool/Resource 3]
+关键交付物：
+- [ ] [交付物 1]
+- [ ] [交付物 2]
+- [ ] [交付物 3]
 
 ---
 
-## 📚 Reference Materials
+## ✅ 任务清单
 
-### Documentation
-- [Link to important doc]
-- [Link to important doc]
+### 当前冲刺/本周
+- [ ] **优先级 1：** [任务] - 截止：[日期]
+- [ ] **优先级 2：** [任务] - 截止：[日期]
+- [ ] **优先级 3：** [任务] - 截止：[日期]
 
-### Research & Inspiration
-- [Article/Resource]
-- [Article/Resource]
+### 备选/积压 (Backlog)
+- [ ] [未来任务]
+- [ ] [未来任务]
+- [ ] [未来任务]
 
-### Related Projects
-- [[Project Name]] - [How it relates]
-- [[Project Name]] - [How it relates]
-
----
-
-## 🎉 Success Metrics
-
-### Quantitative Metrics
-- **Metric 1:** [Target] vs [Actual]
-- **Metric 2:** [Target] vs [Actual]
-- **Metric 3:** [Target] vs [Actual]
-
-### Qualitative Outcomes
-- [Describe quality improvement]
-- [Describe satisfaction measure]
-- [Describe learning outcome]
+### 已完成
+- [x] [已完成任务] - [日期]
+- [x] [已完成任务] - [日期]
 
 ---
 
-## 📤 Deliverables
+## 📝 项目日志
 
-### Final Deliverables
-1. **[Deliverable Name]**
-   - Format: [Document/Code/Product]
-   - Location: [Where to find it]
-   - Status: [Draft/Review/Final]
+### [日期] - [标题]
+**发生了什么：** [简要描述]
+**做出的决策：** [如果适用]
+**后续步骤：** [行动项]
 
-2. **[Deliverable Name]**
-   - Format: [Document/Code/Product]
-   - Location: [Where to find it]
-   - Status: [Draft/Review/Final]
-
----
-
-## 🔄 Project Review
-
-### Lessons Learned
-*To be completed at project end*
-
-**What went well:**
-- 
-
-**What could be improved:**
-- 
-
-**What to do differently next time:**
-- 
-
-### Follow-up Actions
-- [ ] [Post-project task]
-- [ ] [Post-project task]
+### [日期] - [标题]
+**发生了什么：** [简要描述]
+**做出的决策：** [如果适用]
+**后续步骤：** [行动项]
 
 ---
 
-## 🔗 Quick Links
-- [[Projects/]] - All projects
-- [[2. Monthly Goals]] - Current month
-- [[1. Yearly Goals]] - Annual objectives
+## 🚧 风险与问题
+
+### 活跃风险
+1. **风险：** [描述]
+   - **影响：** [高/中/低]
+   - **应对：** [如何预防/处理]
+
+2. **风险：** [描述]
+   - **影响：** [高/中/低]
+   - **应对：** [如何预防/处理]
+
+### 当前问题
+1. **问题：** [描述]
+   - **状态：** [调查中/解决中/已阻碍]
+   - **负责人：** [谁在处理]
+   - **解决方案：** [修复计划]
 
 ---
 
-*Project Created: {{date:YYYY-MM-DD}}*
-*Last Updated: {{date:YYYY-MM-DD}}*
-*Status: [Active/On Hold/Complete]*
+## 💰 资源与预算
 
-**Project Mantra:** [CUSTOMIZE: Inspiring quote or reminder for this project]
+### 时间投入
+- **预计小时数：** [X 小时]
+- **实际小时数：** [随进行追踪]
+
+### 财务投入
+- **预算：** $[金额]
+- **已支出：** $[金额]
+- **剩余：** $[金额]
+
+### 所需工具与资源
+- [工具/资源 1]
+- [工具/资源 2]
+- [工具/资源 3]
+
+---
+
+## 📚 参考资料
+
+### 文档
+- [重要文档链接]
+- [重要文档链接]
+
+### 研究与灵感
+- [文章/资源]
+- [文章/资源]
+
+### 相关项目
+- [[项目名称]] - [关联方式]
+- [[项目名称]] - [关联方式]
+
+---
+
+## 🎉 成功指标
+
+### 定量指标
+- **指标 1：** [目标] vs [实际]
+- **指标 2：** [目标] vs [实际]
+- **指标 3：** [目标] vs [实际]
+
+### 定性成果
+- [描述质量提升情况]
+- [描述满意度衡量结果]
+- [描述学习成果]
+
+---
+
+## 📤 交付物
+
+### 最终交付物
+1. **[交付物名称]**
+   - 格式：[文档/代码/产品]
+   - 位置：[在哪里可以找到它]
+   - 状态：[草案/评审中/最终版]
+
+2. **[交付物名称]**
+   - 格式：[文档/代码/产品]
+   - 位置：[在哪里可以找到它]
+   - 状态：[草案/评审中/最终版]
+
+---
+
+## 🔄 项目复盘
+
+### 经验教训
+*在项目结束时完成*
+
+**哪些进展顺利：**
+-
+
+**哪些可以改进：**
+-
+
+**下次会有什么不同的做法：**
+-
+
+### 后续行动
+- [ ] [项目后任务]
+- [ ] [项目后任务]
+
+---
+
+## 🔗 快速链接
+- [[Projects/|所有项目]]
+- [[2. Monthly Goals|本月目标]]
+- [[1. Yearly Goals|年度目标]]
+
+---
+
+*项目创建：{{date:YYYY-MM-DD}}*
+*最后更新：{{date:YYYY-MM-DD}}*
+*状态：[活跃/暂停/已完成]*
+
+**项目格言：** [自定义：为此项目设计的励志语或提醒]

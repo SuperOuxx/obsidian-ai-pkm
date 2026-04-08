@@ -66,10 +66,14 @@ Write `vault-config.json` in the vault root:
 }
 ```
 
-### Step 4: Personalize CLAUDE.md
+### Step 4: Personalize Context Files
 
-Edit the root `CLAUDE.md`:
-- Replace `[CUSTOMIZE: Add your personal mission statement here]` with a prompt based on their goal areas
+Determine if running in Claude or Codex environment:
+- If running as Claude Code: Edit the root `CLAUDE.md`
+- If running as Codex: Edit the root `AGENTS.md`
+
+Tasks:
+- Replace `[CUSTOMIZE: Add your personal mission statement here]` (or similar placeholder in `AGENTS.md`) with a prompt based on their goal areas
 - Update the "Current Focus" section to reference their chosen areas
 
 ### Step 5: Remove First-Run Marker

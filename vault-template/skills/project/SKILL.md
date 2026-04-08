@@ -18,20 +18,31 @@ Create, track, and archive projects that bridge the gap between goals and daily 
 /project archive <name>  # Archive a completed project
 ```
 
+### Environment Context Protocol
+
+Identify the current environment:
+1. **Detection**:
+   - If tool is 'claude': `PRIMARY_CONTEXT = "CLAUDE.md"`
+   - If tool is 'codex': `PRIMARY_CONTEXT = "AGENTS.md"`
+2. **Read Priority**:
+   - Prefer `PRIMARY_CONTEXT`. Fall back to the other if missing.
+3. **Glob Patterns**:
+   - Use `Projects/*/{CLAUDE,AGENTS}.md` to scan projects.
+
 ## Commands
 
 ### `/project` or `/project new`
 
-Creates a new project folder with a CLAUDE.md context file, interactively linked to a goal.
+Creates a new project folder with the appropriate context file (`PRIMARY_CONTEXT`), interactively linked to a goal.
 
 **Steps:**
 1. Read `Goals/1. Yearly Goals.md` to list available goals
 2. Ask user which goal this project supports (or "none" for standalone)
 3. Ask for project name
-4. Create `Projects/<ProjectName>/CLAUDE.md` with structure below
+4. Create `Projects/<ProjectName>/${PRIMARY_CONTEXT}` (and optionally the other context file for cross-agent compatibility) with structure below
 5. If linked to a goal, add `[[Projects/<ProjectName>]]` reference in the yearly goals file
 
-**项目 CLAUDE.md 模板：**
+**项目上下文模板：**
 ```markdown
 # 项目：<名称>
 
@@ -60,11 +71,11 @@ Creates a new project folder with a CLAUDE.md context file, interactively linked
 
 ### `/project status`
 
-扫描所有 `Projects/*/CLAUDE.md` 文件并显示仪表盘。
+扫描所有 `Projects/*/{CLAUDE,AGENTS}.md` 文件并显示仪表盘。
 
 **步骤：**
-1. 全局匹配 `Projects/*/CLAUDE.md`
-2. 读取每个文件，提取：名称、状态/阶段、进度%、目标链接、后续行动
+1. 全局匹配 `Projects/*/{CLAUDE,AGENTS}.md`
+2. 读取每个文件（若同一目录下两个都存在，按 `PRIMARY_CONTEXT` 优先），提取：名称、状态/阶段、进度%、目标链接、后续行动
 3. 显示仪表盘表格
 
 **输出格式：**
@@ -132,7 +143,7 @@ TaskCreate:
 
 TaskCreate:
   subject: "Create project structure"
-  description: "Create folder and CLAUDE.md for new project"
+  description: "Create folder and context file for new project"
   activeForm: "Creating project structure..."
 
 TaskCreate:
@@ -145,7 +156,7 @@ TaskCreate:
 ```
 TaskCreate:
   subject: "Scan project files"
-  description: "Glob and read all Projects/*/CLAUDE.md files"
+  description: "Glob and read all Projects/*/{CLAUDE,AGENTS}.md files"
   activeForm: "Scanning project files..."
 
 TaskCreate:

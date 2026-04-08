@@ -16,6 +16,17 @@ Facilitates monthly review and planning by rolling up weekly reviews, checking q
 /monthly              # Run monthly review for current month
 ```
 
+### Environment Context Protocol
+
+Identify the current environment:
+1. **Detection**:
+   - If tool is 'claude': `PRIMARY_CONTEXT = "CLAUDE.md"`
+   - If tool is 'codex': `PRIMARY_CONTEXT = "AGENTS.md"`
+2. **Read Priority**:
+   - Prefer `PRIMARY_CONTEXT`. Fall back to the other if missing.
+3. **Glob Patterns**:
+   - Use `Projects/*/{CLAUDE,AGENTS}.md` to scan projects.
+
 Or ask:
 - "Help me with my monthly review"
 - "Plan next month"
@@ -35,7 +46,7 @@ Or ask:
 1. Read all weekly reviews from the past month (`Goals/3. Weekly Review.md` or weekly review notes)
 2. Read daily notes from past 30 days (scan for patterns)
 3. Read current `Goals/2. Monthly Goals.md` for this month's targets
-4. Scan `Projects/*/CLAUDE.md` for project status updates
+4. Scan `Projects/*/{CLAUDE,AGENTS}.md` for project status updates
 
 **Extract:**
 - Wins from each week

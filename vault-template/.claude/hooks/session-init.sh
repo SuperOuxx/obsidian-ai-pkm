@@ -33,8 +33,8 @@ if [ -f "$VAULT_PATH/FIRST_RUN" ]; then
 fi
 
 # Verify vault structure
-if [ ! -f "$VAULT_PATH/CLAUDE.md" ]; then
-    echo "Note: Not in a vault root directory (no CLAUDE.md found)"
+if [ ! -f "$VAULT_PATH/CLAUDE.md" ] && [ ! -f "$VAULT_PATH/AGENTS.md" ]; then
+    echo "Note: Not in a vault root directory (no CLAUDE.md or AGENTS.md found)"
 fi
 
 # Output session info
@@ -76,7 +76,7 @@ fi
 # Active project count
 PROJECTS_DIR_PATH="$VAULT_PATH/${PROJECTS_DIR:-Projects}"
 if [ -d "$PROJECTS_DIR_PATH" ]; then
-    PROJECT_COUNT=$(find "$PROJECTS_DIR_PATH" -maxdepth 2 -name "CLAUDE.md" 2>/dev/null | wc -l | tr -d ' ')
+    PROJECT_COUNT=$(find "$PROJECTS_DIR_PATH" -maxdepth 2 \( -name "CLAUDE.md" -o -name "AGENTS.md" \) 2>/dev/null | wc -l | tr -d ' ')
     if [ "$PROJECT_COUNT" -gt 0 ]; then
         echo "  Active projects: $PROJECT_COUNT"
     fi

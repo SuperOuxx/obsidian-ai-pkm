@@ -11,7 +11,18 @@ Facilitates your weekly review process by creating a review note and guiding ref
 
 ## Usage
 
-Invoke with `/weekly` or ask Claude to help with your weekly review.
+Invoke with `/weekly` or ask your AI agent to help with your weekly review.
+
+### Environment Context Protocol
+
+Identify the current environment:
+1. **Detection**:
+   - If tool is 'claude': `PRIMARY_CONTEXT = "CLAUDE.md"`
+   - If tool is 'codex': `PRIMARY_CONTEXT = "AGENTS.md"`
+2. **Read Priority**:
+   - Prefer `PRIMARY_CONTEXT`. Fall back to the other if missing.
+3. **Glob Patterns**:
+   - Use `Projects/*/{CLAUDE,AGENTS}.md` to scan projects.
 
 ```
 /weekly
@@ -46,7 +57,7 @@ Invoke with `/weekly` or ask Claude to help with your weekly review.
 - Check monthly goal progress
 - Adjust weekly priorities
 - Ensure alignment with yearly goals
-- Auto-scan `Projects/*/CLAUDE.md` for current status
+- Auto-scan `Projects/*/{CLAUDE,AGENTS}.md` for current status
 - Compile project progress table for the review note
 
 ### Step 3: Planning (10 minutes)
@@ -223,7 +234,7 @@ For a faster, more thorough weekly review, use agent teams to parallelize the co
 Team Lead (coordinator)
 ├── collector agent — Read all daily notes, extract wins/challenges/tasks
 ├── goal-analyzer agent — Read goal files, calculate progress, find gaps
-└── project-scanner agent — Scan Projects/*/CLAUDE.md, get status updates
+└── project-scanner agent — Scan `Projects/*/{CLAUDE,AGENTS}.md`, get status updates
 ```
 
 ### How to Use

@@ -17,6 +17,17 @@ Interactive vault setup (first run) and context loading (subsequent runs).
 /onboard Projects/MyProject # Load specific project context
 ```
 
+### Environment Context Protocol
+
+Identify the current environment:
+1. **Detection**:
+   - If tool is 'claude': `PRIMARY_CONTEXT = "CLAUDE.md"`
+   - If tool is 'codex': `PRIMARY_CONTEXT = "AGENTS.md"`
+2. **Read Priority**:
+   - Prefer `PRIMARY_CONTEXT`. Fall back to the other if missing.
+3. **Glob Patterns**:
+   - Use `Projects/*/{CLAUDE,AGENTS}.md` to scan projects.
+
 ## First-Run Setup
 
 If the file `FIRST_RUN` exists in the vault root, this is a new vault. Run the interactive setup:
@@ -97,17 +108,17 @@ Then proceed to the standard context loading below.
 ### What This Skill Does
 
 1. **Discovers Context Files**
-   - Searches for all CLAUDE.md files
+   - Searches for all `CLAUDE.md` and `AGENTS.md` files
    - Traverses project directories
    - Respects depth limits
 
 2. **Loads Hierarchical Context**
-   - Root CLAUDE.md first (global context)
-   - Project-specific CLAUDE.md files
+   - Root context first (global context from `PRIMARY_CONTEXT`)
+   - Project-specific context files
    - Recent daily notes for current state
 
 3. **Scans Active Projects**
-   - Auto-discovers all `Projects/*/CLAUDE.md` files
+   - Auto-discovers all `Projects/*/{CLAUDE,AGENTS}.md` files
    - Extracts project name, phase, progress, and goal linkage
    - Displays active project count and summary in onboard output
 

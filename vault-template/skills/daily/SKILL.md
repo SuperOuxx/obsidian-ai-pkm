@@ -11,7 +11,18 @@ Creates daily notes and provides structured workflows for morning planning, midd
 
 ## Usage
 
-Invoke with `/daily` or ask Claude to create today's note or help with daily routines.
+Invoke with `/daily` or ask Claude/Codex to create today's note or help with daily routines.
+
+### Environment Context Protocol
+
+Identify the current environment:
+1. **Detection**:
+   - If tool is 'claude': `PRIMARY_CONTEXT = "CLAUDE.md"`
+   - If tool is 'codex': `PRIMARY_CONTEXT = "AGENTS.md"`
+2. **Read Priority**:
+   - Prefer `PRIMARY_CONTEXT`. Fall back to the other if missing.
+3. **Glob Patterns**:
+   - Use `Projects/*/{CLAUDE,AGENTS}.md` to scan projects.
 
 ### Create Today's Note
 ```
@@ -55,13 +66,13 @@ Your daily template can use:
 1. Create today's daily note (if not exists)
 2. Pull incomplete tasks from yesterday
 3. Read this week's ONE Big Thing from `Goals/3. Weekly Review.md`
-4. Surface active project next-actions from `Projects/*/CLAUDE.md`
+4. Surface active project next-actions from `Projects/*/{CLAUDE,AGENTS}.md`
 5. Review weekly goals for today's priority
 
 ### Cascade Context Surfacing
 Before interactive prompts, automatically surface:
 - **ONE Big Thing** from most recent weekly review
-- **Active project next-actions** from `Projects/*/CLAUDE.md` (read "Next Actions" section)
+- **Active project next-actions** from `Projects/*/{CLAUDE,AGENTS}.md` (read "Next Actions" or "后续行动" section)
 - **Monthly priority** from `Goals/2. Monthly Goals.md`
 
 Display as a brief context block at the top of the morning routine:

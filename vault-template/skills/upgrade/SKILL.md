@@ -17,6 +17,17 @@ Updates your vault's system files to the latest version while preserving all you
 /upgrade check    # Preview what's changed without making modifications
 ```
 
+### Environment Context Protocol
+
+Identify the current environment:
+1. **Detection**:
+   - If tool is 'claude': `PRIMARY_CONTEXT = "CLAUDE.md"`
+   - If tool is 'codex': `PRIMARY_CONTEXT = "AGENTS.md"`
+2. **Read Priority**:
+   - Prefer `PRIMARY_CONTEXT`. Fall back to the other if missing.
+3. **Glob Patterns**:
+   - Use `Projects/*/{CLAUDE,AGENTS}.md` to scan projects.
+
 ## What Gets Updated (System Files)
 
 - `skills/*/SKILL.md` - Shared skill definitions
@@ -30,14 +41,14 @@ Updates your vault's system files to the latest version while preserving all you
 - `.claude/output-styles/*.md` - Claude output style definitions
 - `.codex/scripts/*.sh` - Codex hook helper scripts
 - `.claude/settings.json` - Claude permissions and hook config
-- `CLAUDE.md` — Root context file (merged carefully)
+- `CLAUDE.md` and `AGENTS.md` — Root context files (merged carefully)
 - `Templates/*.md` — Note templates
 
 ## What Never Gets Touched (Your Content)
 
 - `Daily Notes/**` — Your daily journal entries
 - `Goals/**` — Your goal files and reviews
-- `Projects/**` — Your project folders and CLAUDE.md files
+- `Projects/**` — Your project folders and `{CLAUDE,AGENTS}.md` files
 - `Archives/**` — Your archived content
 - `Inbox/**` — Your captured items
 - `CLAUDE.local.md` — Your personal overrides
@@ -66,7 +77,7 @@ mkdir -p "$BACKUP_DIR"
 cp -r .claude "$BACKUP_DIR/"
 cp -r .codex "$BACKUP_DIR/"
 cp -r skills "$BACKUP_DIR/"
-cp CLAUDE.md "$BACKUP_DIR/"
+cp CLAUDE.md AGENTS.md "$BACKUP_DIR/" 2>/dev/null
 cp -r Templates "$BACKUP_DIR/" 2>/dev/null
 ```
 
@@ -85,7 +96,7 @@ For each system file that differs from upstream:
 
 For each confirmed file:
 - Copy the new version from upstream
-- For `CLAUDE.md`: merge carefully — preserve user customizations (Personal Mission, Current Focus sections) while updating system sections (Skills table, version number)
+- For `CLAUDE.md` and `AGENTS.md`: merge carefully — preserve user customizations (Personal Mission, Current Focus sections) while updating system sections (Skills table, version number)
 - For `.codex/config.toml`: merge — preserve user-specific Codex defaults while bringing in new project defaults when needed
 - For `.codex/hooks.json`: merge — preserve custom hooks while keeping the template hook entry points valid
 
@@ -93,7 +104,7 @@ For each confirmed file:
 
 1. Make scripts executable: `chmod +x .claude/hooks/*.sh && chmod +x .codex/scripts/*.sh`
 2. Show summary of changes applied
-3. Update version in CLAUDE.md
+3. Update version in `CLAUDE.md` and `AGENTS.md`
 4. Suggest running `/onboard` to reload context
 
 ## Check Mode (`/upgrade check`)

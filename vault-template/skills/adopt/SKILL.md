@@ -16,6 +16,17 @@ Bring Your Own Vault (BYOV) - install the Claude PKM system onto an existing Obs
 /adopt    # Run from the root of your existing Obsidian vault
 ```
 
+### Environment Context Protocol
+
+Identify the current environment:
+1. **Detection**:
+   - If tool is 'claude': `PRIMARY_CONTEXT = "CLAUDE.md"`
+   - If tool is 'codex': `PRIMARY_CONTEXT = "AGENTS.md"`
+2. **Read Priority**:
+   - Prefer `PRIMARY_CONTEXT`. Fall back to the other if missing.
+3. **Glob Patterns**:
+   - Use `Projects/*/{CLAUDE,AGENTS}.md` to scan projects.
+
 ## When to Use
 
 - You have an existing Obsidian vault and want to add the Claude PKM system
@@ -34,7 +45,7 @@ Analyze the existing vault to understand its organization.
    - Count `.md` files (using Glob)
    - Check for date-named files (`YYYY-MM-DD*.md`) - indicates daily notes
    - Grep for goal/review/template keywords in filenames and content
-   - Check for existing `CLAUDE.md` in subdirs - indicates projects
+   - Check for existing `CLAUDE.md` or `AGENTS.md` in subdirs - indicates projects
 
 3. **Detect organization method** based on signals:
    - **PARA**: Folders named Projects, Areas, Resources, Archives
@@ -88,7 +99,7 @@ For each role, ask the user to confirm or correct:
 - For optional roles (Inbox), include "Skip" as a default
 
 **Edge cases:**
-- **Existing CLAUDE.md at root**: Ask the user - back up as `CLAUDE.md.backup` or merge content
+- **Existing CLAUDE.md or AGENTS.md at root**: Ask the user - back up as `.backup` or merge content
 - **No candidate for a role**: Offer to create the folder
 - **Multiple candidates**: Present all and let the user choose
 
@@ -146,15 +157,14 @@ codex_hooks = true
 
 Write `.codex/hooks.json` with native Codex hook registration pointing at `.codex/scripts/session-context.sh` and `.codex/scripts/skill-discovery.sh`.
 
-### 4b. Write root `CLAUDE.md`
+### 4b. Write root context files
 
-Generate a root `CLAUDE.md` that describes the user's **actual** vault structure. Use the same format as the template's CLAUDE.md but with:
-- Their folder names in the Directory Structure table
-- Their goal areas in the System Purpose section
-- Their actual skills table (same as template)
-- Cascade section adapted to their folder names
+Generate root `CLAUDE.md` and `AGENTS.md` files that describe the user's **actual** vault structure.
+- Follow the template format but adapt Directory Structure to their actual folder names.
+- Map goal areas to the System Purpose section.
+- Include the standard skills table.
 
-If the user had an existing `CLAUDE.md`, merge their content into the appropriate sections (preserve their mission statement, custom conventions, etc.).
+If the user had existing context files, merge their content carefully.
 
 ### 4c. Write `vault-config.json`
 

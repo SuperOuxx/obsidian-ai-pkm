@@ -16,7 +16,7 @@ Goals/0. Three Year Goals.md   <- Vision (Life areas)
     ↓
 Goals/1. Yearly Goals.md       <- Annual objectives
     ↓
-Projects/*/CLAUDE.md           <- Active projects (bridge layer)
+Projects/*/{CLAUDE,AGENTS}.md  <- Active projects (bridge layer)
     ↓
 Goals/2. Monthly Goals.md      <- Current month focus
     ↓
@@ -24,6 +24,17 @@ Goals/3. Weekly Review.md      <- Weekly planning
     ↓
 Daily Notes/*.md               <- Daily tasks and actions
 ```
+
+### Environment Context Protocol
+
+Identify the current environment:
+1. **Detection**:
+   - If tool is 'claude': `PRIMARY_CONTEXT = "CLAUDE.md"`
+   - If tool is 'codex': `PRIMARY_CONTEXT = "AGENTS.md"`
+2. **Read Priority**:
+   - Prefer `PRIMARY_CONTEXT`. Fall back to the other if missing.
+3. **Glob Patterns**:
+   - Use `Projects/*/{CLAUDE,AGENTS}.md` to scan projects.
 
 ## Goal File Formats
 
@@ -104,7 +115,7 @@ When adding tasks to daily notes:
 
 ### Project Integration
 When calculating goal progress, include project data:
-1. Scan `Projects/*/CLAUDE.md` for all active projects
+1. Scan `Projects/*/{CLAUDE,AGENTS}.md` for all active projects
 2. Match projects to goals via their "Goal Link" / "Supports" field
 3. Include project completion % in goal progress calculations
 4. Surface which projects support each goal
